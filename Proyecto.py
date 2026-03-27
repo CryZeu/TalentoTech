@@ -46,16 +46,6 @@ df_filtrado_base = df[
     (df["localidad_residencia"].isin(Localidad_filtro))
 ]
 
-
-# Indicadores clave
-st.subheader("📊 Indicadores principales")
-col1, col2, col3, col4, col5 = st.columns(5)
-col1.metric("Casos totales", f"{len(df_filtrado_base):,}")
-col2.metric("Edad promedio", f"{df_filtrado_base['edad'].mean():.1f}")
-col3.metric("Hombres", f"{len(df_filtrado_base[df_filtrado_base['sexo']=='Hombre']):,}")
-col4.metric("Mujeres", f"{len(df_filtrado_base[df_filtrado_base['sexo']=='Mujer']):,}")
-col5.metric("Conflicto pareja", f"{len(df_filtrado_base[df_filtrado_base['conflicto_pareja']==1]):,}")
-
 # Controles interactivos para gráficos
 st.divider()
 st.subheader("🎯 Gráficos interactivos")
@@ -81,6 +71,15 @@ elif conflicto_sel == "No":
 
 df_analisis = df_analisis[(df_analisis["edad"] >= edad_min_int) & (df_analisis["edad"] <= edad_max_int)]
 
+# Indicadores clave - ACTUALIZADOS CON TODOS LOS FILTROS
+st.subheader("📊 Indicadores principales")
+col1, col2, col3, col4, col5 = st.columns(5)
+col1.metric("Casos totales", f"{len(df_analisis):,}")
+col2.metric("Edad promedio", f"{df_analisis['edad'].mean():.1f}")
+col3.metric("Hombres", f"{len(df_analisis[df_analisis['sexo']=='Hombre']):,}")
+col4.metric("Mujeres", f"{len(df_analisis[df_analisis['sexo']=='Mujer']):,}")
+col5.metric("Conflicto pareja", f"{len(df_analisis[df_analisis['conflicto_pareja']==1]):,}")
+
 # Gráficos principales en dos columnas
 st.subheader("📈 Análisis por año (principal)")
 col_graph1, col_graph2 = st.columns(2)
@@ -91,7 +90,7 @@ with col_graph1:
         fig_line = px.line(year_data, x='ano_notificacion', y='casos', color='riesgo_suicidio', markers=True, 
                           title='Tendencia de casos por año', color_discrete_sequence=["#e377c2", "#7f7f7f", "#17becf"])
         fig_line.update_layout(xaxis_title='Año', yaxis_title='Cantidad de casos', height=400)
-        st.plotly_chart(fig_line, use_container_width=True)
+        st.plotly_chart(fig_line, width='stretch')
 
 with col_graph2:
     if not df_analisis.empty:
@@ -99,7 +98,7 @@ with col_graph2:
         fig_bar_sexo = px.bar(sexo_data, x='sexo', y='casos', color='riesgo_suicidio', barmode='group',
                               title='Casos por sexo y tipo de conducta', color_discrete_sequence=["#2ca02c", "#d62728"])
         fig_bar_sexo.update_layout(xaxis_title='Sexo', yaxis_title='Cantidad', height=400)
-        st.plotly_chart(fig_bar_sexo, use_container_width=True)
+        st.plotly_chart(fig_bar_sexo, width='stretch')
 
 # Tabla comparativa de años
 st.subheader("📋 Tabla comparativa por año")
@@ -118,7 +117,7 @@ with col_graph3:
         fig_ciclo = px.bar(ciclo_data, x='ciclovital', y='casos', title='Casos por ciclo vital',
                           color='casos', color_continuous_scale='Teal')
         fig_ciclo.update_layout(xaxis_title='Ciclo vital', yaxis_title='Cantidad', height=350)
-        st.plotly_chart(fig_ciclo, use_container_width=True)
+        st.plotly_chart(fig_ciclo, width='stretch')
 
 with col_graph4:
     if not df_analisis.empty:
@@ -126,7 +125,7 @@ with col_graph4:
         fig_loc = px.bar(loc_data, x='localidad_residencia', y='casos', title='Top 10 localidades',
                         color='casos', color_continuous_scale='Blues')
         fig_loc.update_layout(xaxis_tickangle=-45, height=350)
-        st.plotly_chart(fig_loc, use_container_width=True)
+        st.plotly_chart(fig_loc, width='stretch')
 
 col_graph5, col_graph6 = st.columns(2)
 
@@ -135,7 +134,7 @@ with col_graph5:
         edad_hist = px.histogram(df_analisis, x='edad', nbins=20, title='Distribución de edad',
                                 color_discrete_sequence=['#1f77b4'])
         edad_hist.update_layout(xaxis_title='Edad', yaxis_title='Cantidad', height=300)
-        st.plotly_chart(edad_hist, use_container_width=True)
+        st.plotly_chart(edad_hist, width='stretch')
 
 with col_graph6:
     if not df_analisis.empty:
@@ -144,7 +143,7 @@ with col_graph6:
         fig_conflict = px.bar(conflict_data, x='conflicto_pareja', y='casos', color='riesgo_suicidio',
                              title='Conflicto de pareja vs conducta', color_discrete_sequence=["#ff7f0e", "#d62728"])
         fig_conflict.update_layout(xaxis_title='Conflicto de pareja', yaxis_title='Cantidad', height=300)
-        st.plotly_chart(fig_conflict, use_container_width=True)
+        st.plotly_chart(fig_conflict, width='stretch')
 
 
 # Exportar datos filtrados y reporte final
